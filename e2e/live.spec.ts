@@ -294,3 +294,16 @@ test('jumping to the last card puts it under the top bar, with no card above sho
   expect(card.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
   expect(card.y).toBeLessThan(bar.y + bar.height + 20);
 });
+
+test('once every set is done, the Exercises button sits clear of the coach line', async ({
+  page,
+}) => {
+  await planWorkout(page, 'Pull day', [{ name: 'Lat pulldown', sets: '2', reps: '10' }]);
+  await page.getByRole('button', { name: 'Start workout: Pull day' }).click();
+  await page.getByRole('button', { name: 'Log all Lat pulldown sets as planned' }).click();
+  await expect(page.getByRole('status', { name: 'Coach' })).toContainText('EVERY SET DONE');
+
+  const line = (await page.locator('.coach-line').boundingBox())!;
+  const button = (await page.getByRole('button', { name: 'Exercises' }).boundingBox())!;
+  expect(button.y).toBeGreaterThanOrEqual(line.y + line.height + 4);
+});
