@@ -123,10 +123,19 @@ test('the exercise being scrolled past keeps its name in view below the top bar'
   );
   expect((await card.boundingBox())!.y).toBeLessThan(await barBottom());
 
-  const name = card.getByRole('heading', { name: 'Back row' });
+  const name = card.locator('.log-exercise-head');
   const nameBox = (await name.boundingBox())!;
   expect(nameBox.y).toBeGreaterThanOrEqual((await barBottom()) - 1);
   await expect(name).toBeInViewport();
+  // The plan line stays with the name, so the planned sets and weight can always be read.
+  const plan = card.locator('.log-plan');
+  const planBox = (await plan.boundingBox())!;
+  expect(planBox.y).toBeGreaterThanOrEqual((await barBottom()) - 1);
+  const onTop = await plan.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(box.left + 4, box.top + box.height / 2));
+  });
+  expect(onTop).toBe(true);
   // While stuck it has an edge, so what slides under it reads as scrolling, not a glitch.
   await expect(name).toHaveAttribute('data-stuck', 'true');
   expect(await name.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
@@ -158,7 +167,7 @@ test('tapping "Next up" brings that set into view below the top bar and its stuc
   });
   await expect(row).toHaveClass(/jumped/);
   await expect(row).toBeInViewport({ ratio: 1 });
-  const name = page.getByRole('region', { name: 'Back row' }).getByRole('heading');
+  const name = page.getByRole('region', { name: 'Back row' }).locator('.log-exercise-head');
   // Wait for the smooth scroll to settle (the page stops moving), then check nothing stuck covers the row.
   let lastScroll = -1;
   await expect
